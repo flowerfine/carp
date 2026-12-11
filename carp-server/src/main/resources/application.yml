@@ -163,3 +163,8 @@ carp.framework:
       enabled: true
       config:
         host: 172.16.202.119:30551
+
+odps:
+  access_id: ${ALIBABA_CLOUD_ACCESS_KEY_ID}
+  access_key: ${ALIBABA_CLOUD_ACCESS_KEY_SECRET}
+  region_id: cn-hangzhou
