@@ -55,8 +55,9 @@ public class CarpOdpsSdkController {
 
     @GetMapping("projects/{project}")
     @Operation(summary = "查询-项目详情", description = "查询-项目详情")
-    public Project getProject(@PathVariable("project") String project) {
-        return maxComputeSdkService.getProject(DataSourceServiceImpl.DEFAULT_MAXCOMPUTE_AUTH_ID, project);
+    public String getProject(@PathVariable("project") String project) {
+        Project project1 = maxComputeSdkService.getProject(DataSourceServiceImpl.DEFAULT_MAXCOMPUTE_AUTH_ID, project);
+        return project1.getName();
     }
 
     @GetMapping("schemas")

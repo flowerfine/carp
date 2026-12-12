@@ -296,9 +296,8 @@ public class MaxComputeSdkServiceImpl implements MaxComputeSdkService {
             ddl.deleteCharAt(ddl.length() - 1);
             ddl.append("\n)\n");
         }
-
+        ddl.append("lifecycle " + table.getLife() + "\n");
         ddl.append(";\n");
-
         return ddl.toString();
     }
 
