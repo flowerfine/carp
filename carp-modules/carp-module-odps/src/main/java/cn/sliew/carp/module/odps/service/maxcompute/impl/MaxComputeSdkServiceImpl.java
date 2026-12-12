@@ -184,8 +184,9 @@ public class MaxComputeSdkServiceImpl implements MaxComputeSdkService {
     @Override
     public String asyncDownloadSqlResult(Long dataSourceId, String project, String instanceId) {
         try {
-            Path file = FileUtil.createFile(Paths.get("/Users/mac/Downloads/"), instanceId + ".csv");
-            sqlResultCache.put(instanceId, new SqlResultDownloadResult(file.toUri().toString(), "process", null));
+            String fileName = instanceId + ".csv";
+            Path file = FileUtil.createFile(Paths.get("/Users/mac/Downloads/"), fileName);
+            sqlResultCache.put(instanceId, new SqlResultDownloadResult(fileName, file.toUri().toString(), "process", null));
             CompletableFuture.runAsync(() -> {
                 try {
                     Odps odps = maxComputeClientService.getOdps(dataSourceId, project);
@@ -219,11 +220,11 @@ public class MaxComputeSdkServiceImpl implements MaxComputeSdkService {
 
                     log.info("导出完成, dataSourceId: {}, project: {}, instanceId: {}, downloadPath: {}",
                             dataSourceId, project, instanceId, sqlResultCache.getIfPresent(instanceId));
-                    sqlResultCache.put(instanceId, new SqlResultDownloadResult(file.toUri().toString(), "success", null));
+                    sqlResultCache.put(instanceId, new SqlResultDownloadResult(fileName, file.toUri().toString(), "success", null));
                 } catch (Exception e) {
                     log.error("导出异常, dataSourceId: {}, project: {}, instanceId: {}, downloadPath: {}",
                             dataSourceId, project, instanceId, sqlResultCache.getIfPresent(instanceId), e);
-                    sqlResultCache.put(instanceId, new SqlResultDownloadResult(file.toUri().toString(), "error", e.getMessage()));
+                    sqlResultCache.put(instanceId, new SqlResultDownloadResult(fileName, file.toUri().toString(), "error", e.getMessage()));
                 }
             });
             return instanceId;
@@ -243,10 +244,10 @@ public class MaxComputeSdkServiceImpl implements MaxComputeSdkService {
     }
 
     @Override
-    public String getAsyncDownloadSqlResultFile(Long dataSourceId, String project, String instanceId) {
+    public SqlResultDownloadResult getAsyncDownloadSqlResultFile(Long dataSourceId, String project, String instanceId) {
         SqlResultDownloadResult result = sqlResultCache.getIfPresent(instanceId);
         if (Objects.nonNull(result)) {
-            return result.filePath();
+            return result;
         }
         throw new IllegalStateException("not found");
     }

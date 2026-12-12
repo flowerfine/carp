@@ -1,5 +1,6 @@
 package cn.sliew.carp.module.odps.service.maxcompute;
 
+import cn.sliew.carp.module.odps.service.maxcompute.dto.sql.SqlResultDownloadResult;
 import cn.sliew.carp.module.odps.service.maxcompute.dto.sql.SqlResultPageResult;
 import com.aliyun.odps.*;
 
@@ -31,5 +32,5 @@ public interface MaxComputeSdkService {
 
     String asyncDownloadSqlResultStatus(Long dataSourceId, String project, String instanceId);
 
-    String getAsyncDownloadSqlResultFile(Long dataSourceId, String project, String instanceId);
+    SqlResultDownloadResult getAsyncDownloadSqlResultFile(Long dataSourceId, String project, String instanceId);
 }
