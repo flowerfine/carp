@@ -5,10 +5,13 @@ import cn.sliew.carp.module.odps.service.maxcompute.MaxComputeClientService;
 import cn.sliew.carp.module.odps.service.maxcompute.MaxComputeSdkService;
 import cn.sliew.carp.module.odps.service.maxcompute.dto.PageTokenResult;
 import cn.sliew.carp.module.odps.service.maxcompute.param.*;
+import cn.sliew.milky.common.exception.Rethrower;
+import com.aliyun.odps.QuotaIdentifier;
 import com.aliyun.odps.catalog.Client;
 import com.aliyun.odps.catalog.models.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.commons.lang3.reflect.MethodUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -67,7 +70,7 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
     public PageTokenResult<Table> listTables(TablePageParam param) {
         try {
             Client client = maxComputeClientService.getCatalogClient(param.getDataSourceId());
-            ListTablesResponse response = client.listTables(param.getProjectId(), StringUtils.isBlank(param.getSchemaName()) ? "default": param.getSchemaName(), param.getPageSize(), param.getPageToken(), param.getView(), param.getQuery());
+            ListTablesResponse response = client.listTables(param.getProjectId(), StringUtils.isBlank(param.getSchemaName()) ? "default" : param.getSchemaName(), param.getPageSize(), param.getPageToken(), param.getView(), param.getQuery());
             PageTokenResult<Table> result = new PageTokenResult<>();
             result.setData(response.getTables());
             result.setPageToken(response.getNextPageToken());
@@ -112,8 +115,7 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
     public PageTokenResult<SearchResultEntry> searchTable(CatalogSearchParam param) {
 
         try {
-            com.aliyun.odps.Project project = maxComputeSdkService.getProject(param.getDataSourceId(), param.getProject());
-            String namespaceId = project.getTenantId();
+            String namespaceId = resolveNamespaceId(param.getDataSourceId(), param.getProject());
             Client client = maxComputeClientService.getCatalogClient(param.getDataSourceId());
             String orderBy = "default";
             if (Objects.nonNull(param.getOrderType())) {
@@ -127,12 +129,6 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
                 };
             }
             String query = "type=TABLE";
-            if (StringUtils.isNotBlank(param.getRegion()) && StringUtils.isNotBlank(param.getProject())) {
-                throw new UnsupportedOperationException("region and project must not exist together");
-            }
-            if (StringUtils.isNotBlank(param.getRegion())) {
-                query = query + ",region=" + param.getRegion();
-            }
             if (StringUtils.isNotBlank(param.getProject())) {
                 query = query + ",project=" + param.getProject();
             }
@@ -151,6 +147,29 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
             ExceptionUtils.rethrow(e);
             return null;
         }
+    }
+
+    /**
+     * 解析 Catalog search 所需的 namespaceId（主账号租户 ID）。
+     * 优先取 project meta 的 TenantId；部分项目服务端返回的 TenantId 为空，
+     * 真实租户 ID 落在 DefaultQuota 中，SDK 未公开 getDefaultQuota()，
+     * 通过反射读取已加载的 meta 兜底（复用同一次 meta 请求，无额外网络开销）。
+     */
+    private String resolveNamespaceId(Long dataSourceId, String projectName) {
+        com.aliyun.odps.Project project = maxComputeSdkService.getProject(dataSourceId, projectName);
+        String tenantId = project.getTenantId();
+        if (StringUtils.isNotBlank(tenantId)) {
+            return tenantId;
+        }
+        try {
+            QuotaIdentifier quota = (QuotaIdentifier) MethodUtils.invokeMethod(project, true,"getDefaultQuota");
+            if (Objects.nonNull(quota) && StringUtils.isNotBlank(quota.getTenantId())) {
+                return quota.getTenantId();
+            }
+        } catch (ReflectiveOperationException e) {
+            Rethrower.throwAs(e);
+        }
+        throw new IllegalStateException("无法解析 namespaceId(tenantId), project=" + projectName);
     }
 
 }
