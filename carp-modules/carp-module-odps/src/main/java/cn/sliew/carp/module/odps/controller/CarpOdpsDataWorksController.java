@@ -81,6 +81,12 @@ public class CarpOdpsDataWorksController {
         return dataWorksService.getMetaTableLineage(tableGuid, direction, nextPrimaryKey, pageSize);
     }
 
+    @GetMapping("meta-table/basicInfo")
+    @Operation(description = "查询-表基础信息", summary = "查询-表基础信息")
+    public GetMetaTableBasicInfoResponse getMetaTableBasicInfo(@RequestParam("tableGuid") String tableGuid) throws Exception {
+        return dataWorksService.getMetaTableBasicInfo(tableGuid);
+    }
+
     @GetMapping("meta-table/fullInfo")
     @Operation(description = "查询-表全信息", summary = "查询-表全信息")
     @Deprecated
@@ -94,6 +100,12 @@ public class CarpOdpsDataWorksController {
                                                          @RequestParam(value = "pageNum", required = false) Integer pageNum,
                                                          @RequestParam(value = "pageSize", required = false) Integer pageSize) throws Exception {
         return dataWorksService.getMetaTableColumn(tableGuid, pageNum, pageSize);
+    }
+
+    @GetMapping("meta-table/producingTasks")
+    @Operation(description = "查询-表产生任务", summary = "查询-表产生任务")
+    public GetMetaTableProducingTasksResponse getMetaTableProducingTasks(@RequestParam("tableGuid") String tableGuid) throws Exception {
+        return dataWorksService.getMetaTableProducingTasks(tableGuid);
     }
 
     // ---------- 数据集成任务 ----------

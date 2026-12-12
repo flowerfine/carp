@@ -29,6 +29,8 @@ public interface DataWorks20200518Service {
     GetMetaTableLineageResponse getMetaTableLineage(String tableGuid, String direction,
                                                     String nextPrimaryKey, Integer pageSize) throws Exception;
 
+    GetMetaTableBasicInfoResponse getMetaTableBasicInfo(String tableGuid) throws Exception;
+
     /**
      * 查询表完整信息。
      *
@@ -44,6 +46,8 @@ public interface DataWorks20200518Service {
      * @param pageSize  每页大小，默认 500
      */
     GetMetaTableColumnResponse getMetaTableColumn(String tableGuid, Integer pageNum, Integer pageSize) throws Exception;
+
+    GetMetaTableProducingTasksResponse getMetaTableProducingTasks(String tableGuid) throws Exception;
 
     // ---------- 数据集成任务 ----------
 

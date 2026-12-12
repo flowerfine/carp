@@ -1,4 +1,4 @@
-package cn.sliew.carp.module.odps.service.impl;
+package cn.sliew.carp.module.odps.service.maxcompute.impl;
 
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
@@ -6,7 +6,7 @@ import cn.sliew.carp.framework.common.nio.FileUtil;
 import cn.sliew.carp.framework.common.util.UUIDUtil;
 import cn.sliew.carp.module.odps.config.MybatisUtil;
 import cn.sliew.carp.module.odps.config.OdpsDataSourceConfig;
-import cn.sliew.carp.module.odps.service.CarpOdpsExportService;
+import cn.sliew.carp.module.odps.service.maxcompute.CarpOdpsExportService;
 import cn.sliew.milky.common.util.JacksonUtil;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.ObjectWriter;

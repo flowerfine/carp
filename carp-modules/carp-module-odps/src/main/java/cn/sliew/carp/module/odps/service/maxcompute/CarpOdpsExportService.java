@@ -1,4 +1,4 @@
-package cn.sliew.carp.module.odps.service;
+package cn.sliew.carp.module.odps.service.maxcompute;
 
 public interface CarpOdpsExportService {
 

@@ -63,6 +63,14 @@ public class DataWorks20200518ServiceImpl implements DataWorks20200518Service {
     }
 
     @Override
+    public GetMetaTableBasicInfoResponse getMetaTableBasicInfo(String tableGuid) throws Exception {
+        Client client = dataWorksClientService.getClientFor20200518(DataSourceServiceImpl.DEFAULT_MAXCOMPUTE_AUTH_ID);
+        GetMetaTableBasicInfoRequest request = new GetMetaTableBasicInfoRequest();
+        request.setTableGuid(tableGuid);
+        return client.getMetaTableBasicInfo(request);
+    }
+
+    @Override
     public GetMetaTableFullInfoResponse getMetaTableFullInfo(String tableGuid) throws Exception {
         Client client = dataWorksClientService.getClientFor20200518(DataSourceServiceImpl.DEFAULT_MAXCOMPUTE_AUTH_ID);
         GetMetaTableFullInfoRequest request = new GetMetaTableFullInfoRequest();
@@ -80,6 +88,14 @@ public class DataWorks20200518ServiceImpl implements DataWorks20200518Service {
         request.setPageNum(pageNum != null ? pageNum : 1);
         request.setPageSize(pageSize != null ? pageSize : 500);
         return client.getMetaTableColumn(request);
+    }
+
+    @Override
+    public GetMetaTableProducingTasksResponse getMetaTableProducingTasks(String tableGuid) throws Exception {
+        Client client = dataWorksClientService.getClientFor20200518(DataSourceServiceImpl.DEFAULT_MAXCOMPUTE_AUTH_ID);
+        GetMetaTableProducingTasksRequest request = new GetMetaTableProducingTasksRequest();
+        request.setTableGuid(tableGuid);
+        return client.getMetaTableProducingTasks(request);
     }
 
     @Override

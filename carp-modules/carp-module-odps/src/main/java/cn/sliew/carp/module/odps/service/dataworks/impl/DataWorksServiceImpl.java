@@ -60,6 +60,11 @@ public class DataWorksServiceImpl implements DataWorksService {
     }
 
     @Override
+    public GetMetaTableBasicInfoResponse getMetaTableBasicInfo(String tableGuid) throws Exception {
+        return service20200518.getMetaTableBasicInfo(tableGuid);
+    }
+
+    @Override
     public GetMetaTableFullInfoResponse getMetaTableFullInfo(String tableGuid) throws Exception {
         return service20200518.getMetaTableFullInfo(tableGuid);
     }
@@ -67,6 +72,11 @@ public class DataWorksServiceImpl implements DataWorksService {
     @Override
     public GetMetaTableColumnResponse getMetaTableColumn(String tableGuid, Integer pageNum, Integer pageSize) throws Exception {
         return service20200518.getMetaTableColumn(tableGuid, pageNum, pageSize);
+    }
+
+    @Override
+    public GetMetaTableProducingTasksResponse getMetaTableProducingTasks(String tableGuid) throws Exception {
+        return service20200518.getMetaTableProducingTasks(tableGuid);
     }
 
     @Override

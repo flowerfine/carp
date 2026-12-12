@@ -33,9 +33,13 @@ public interface DataWorksService {
     GetMetaTableLineageResponse getMetaTableLineage(String tableGuid, String direction,
                                                     String nextPrimaryKey, Integer pageSize) throws Exception;
 
+    GetMetaTableBasicInfoResponse getMetaTableBasicInfo(String tableGuid) throws Exception;
+
     GetMetaTableFullInfoResponse getMetaTableFullInfo(String tableGuid) throws Exception;
 
     GetMetaTableColumnResponse getMetaTableColumn(String tableGuid, Integer pageNum, Integer pageSize) throws Exception;
+
+    GetMetaTableProducingTasksResponse getMetaTableProducingTasks(String tableGuid) throws Exception;
 
     // ---------- 2020-05-18：数据集成任务 ----------
 
