@@ -8,6 +8,6 @@ public class PageTokenParam {
 
     @NotNull
     private Long dataSourceId;
-    private Integer pageSize;
+    private Integer pageSize = 100;
     private String pageToken;
 }

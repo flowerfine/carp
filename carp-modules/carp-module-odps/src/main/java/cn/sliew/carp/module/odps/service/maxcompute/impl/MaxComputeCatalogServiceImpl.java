@@ -2,6 +2,7 @@ package cn.sliew.carp.module.odps.service.maxcompute.impl;
 
 import cn.sliew.carp.module.odps.service.maxcompute.MaxComputeCatalogService;
 import cn.sliew.carp.module.odps.service.maxcompute.MaxComputeClientService;
+import cn.sliew.carp.module.odps.service.maxcompute.MaxComputeSdkService;
 import cn.sliew.carp.module.odps.service.maxcompute.dto.PageTokenResult;
 import cn.sliew.carp.module.odps.service.maxcompute.param.*;
 import com.aliyun.odps.catalog.Client;
@@ -18,6 +19,8 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
 
     @Autowired
     private MaxComputeClientService maxComputeClientService;
+    @Autowired
+    private MaxComputeSdkService maxComputeSdkService;
 
     @Override
     public PageTokenResult<Project> listProjects(ProjectPageParam param) {
@@ -28,6 +31,17 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
             result.setData(response.getProjects());
             result.setPageToken(response.getNextPageToken());
             return result;
+        } catch (Exception e) {
+            ExceptionUtils.rethrow(e);
+            return null;
+        }
+    }
+
+    @Override
+    public Project getProject(Long dataSourceId, String project) {
+        try {
+            Client client = maxComputeClientService.getCatalogClient(dataSourceId);
+            return client.getProject(project, null);
         } catch (Exception e) {
             ExceptionUtils.rethrow(e);
             return null;
@@ -53,7 +67,7 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
     public PageTokenResult<Table> listTables(TablePageParam param) {
         try {
             Client client = maxComputeClientService.getCatalogClient(param.getDataSourceId());
-            ListTablesResponse response = client.listTables(param.getProjectId(), param.getSchemaName(), param.getPageSize(), param.getPageToken(), param.getView(), param.getQuery());
+            ListTablesResponse response = client.listTables(param.getProjectId(), StringUtils.isBlank(param.getSchemaName()) ? "default": param.getSchemaName(), param.getPageSize(), param.getPageToken(), param.getView(), param.getQuery());
             PageTokenResult<Table> result = new PageTokenResult<>();
             result.setData(response.getTables());
             result.setPageToken(response.getNextPageToken());
@@ -96,7 +110,10 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
 
     @Override
     public PageTokenResult<SearchResultEntry> searchTable(CatalogSearchParam param) {
+
         try {
+            com.aliyun.odps.Project project = maxComputeSdkService.getProject(param.getDataSourceId(), param.getProject());
+            String namespaceId = project.getTenantId();
             Client client = maxComputeClientService.getCatalogClient(param.getDataSourceId());
             String orderBy = "default";
             if (Objects.nonNull(param.getOrderType())) {
@@ -120,12 +137,12 @@ public class MaxComputeCatalogServiceImpl implements MaxComputeCatalogService {
                 query = query + ",project=" + param.getProject();
             }
             if (StringUtils.isNotBlank(param.getName())) {
-                query = query + ",name=" + param.getName();
+                query = query + ",name:" + param.getName();
             }
             if (StringUtils.isNotBlank(param.getDescription())) {
-                query = query + ",description=" + param.getDescription();
+                query = query + ",description:" + param.getDescription();
             }
-            SearchResponse response = client.search(param.getNamespaceId(), query, param.getPageSize(), param.getPageToken(), orderBy);
+            SearchResponse response = client.search(namespaceId, query, Math.min(param.getPageSize(), 100), param.getPageToken(), orderBy);
             PageTokenResult<SearchResultEntry> result = new PageTokenResult<>();
             result.setData(response.getEntries());
             result.setPageToken(response.getNextPageToken());

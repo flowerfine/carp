@@ -57,6 +57,7 @@ public class CarpOdpsSdkController {
     @Operation(summary = "查询-项目详情", description = "查询-项目详情")
     public String getProject(@PathVariable("project") String project) {
         Project project1 = maxComputeSdkService.getProject(DataSourceServiceImpl.DEFAULT_MAXCOMPUTE_AUTH_ID, project);
+        System.out.println(project1.getTenantId());
         return project1.getName();
     }
 

@@ -1,14 +1,14 @@
 package cn.sliew.carp.module.odps.service.maxcompute.param;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
 public class CatalogSearchParam extends PageTokenParam {
 
-    private String namespaceId;
-
     private String region;
 
+    @NotBlank
     private String project;
 
     private String name;

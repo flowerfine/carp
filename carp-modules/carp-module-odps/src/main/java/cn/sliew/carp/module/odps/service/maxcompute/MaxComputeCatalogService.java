@@ -8,6 +8,8 @@ public interface MaxComputeCatalogService {
 
     PageTokenResult<Project> listProjects(ProjectPageParam param);
 
+    Project getProject(Long dataSourceId, String project);
+
     PageTokenResult<Schema> listSchemas(SchemaPageParam param);
 
     PageTokenResult<Table> listTables(TablePageParam param);

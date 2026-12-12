@@ -20,18 +20,27 @@ package cn.sliew.carp.module.odps.controller;
 import cn.sliew.carp.framework.common.security.annotations.AnonymousAccess;
 import cn.sliew.carp.framework.log.web.annotation.WebLog;
 import cn.sliew.carp.framework.web.response.ApiResponseWrapper;
-import cn.sliew.milky.common.util.JacksonUtil;
-import com.aliyun.odps.catalog.Client;
-import com.aliyun.odps.catalog.models.*;
-import com.aliyun.odps.models.Config;
+import cn.sliew.carp.module.odps.service.maxcompute.MaxComputeCatalogService;
+import cn.sliew.carp.module.odps.service.maxcompute.dto.PageTokenResult;
+import cn.sliew.carp.module.odps.service.maxcompute.param.CatalogSearchParam;
+import cn.sliew.carp.module.odps.service.maxcompute.param.GetTableParam;
+import cn.sliew.carp.module.odps.service.maxcompute.param.PartitionPageParam;
+import cn.sliew.carp.module.odps.service.maxcompute.param.ProjectPageParam;
+import cn.sliew.carp.module.odps.service.maxcompute.param.SchemaPageParam;
+import cn.sliew.carp.module.odps.service.maxcompute.param.TablePageParam;
+import com.aliyun.odps.catalog.models.Partition;
+import com.aliyun.odps.catalog.models.Project;
+import com.aliyun.odps.catalog.models.Schema;
+import com.aliyun.odps.catalog.models.SearchResultEntry;
+import com.aliyun.odps.catalog.models.Table;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @WebLog
 @AnonymousAccess
@@ -42,78 +51,42 @@ import java.util.List;
 @Tag(name = "ODPS管理-Catalog管理")
 public class CarpOdpsCatalogController {
 
-    private static final String accessId = "my_access_key";
-    private static final String accessKey = "my_access_key";
-    private static final String endPoint = "service.cn-hangzhou.maxcompute.aliyun.com";
-
-    public static Client getClient() throws Exception {
-        Config config = new Config();
-        config.setAccessKeyId(accessId);
-        config.setAccessKeySecret(accessKey);
-        config.setOdpsEndpoint(endPoint);
-        return new Client(config);
-    }
+    @Autowired
+    private MaxComputeCatalogService maxComputeCatalogService;
 
     @GetMapping("projects")
     @Operation(summary = "查询-项目列表", description = "查询-项目列表")
-    public List<Project> listProjects() throws Exception {
-        Client client = getClient();
-
-        List<Project> projects = new ArrayList<>();
-
-        Integer pageSize = 10;
-        String pageToken = null;
-        while (true) {
-            ListProjectsResponse response = client.listProjects(pageSize, pageToken);
-            System.out.println(JacksonUtil.toJsonString(response));
-            pageToken = response.getNextPageToken();
-            projects.addAll(response.getProjects());
-            if (StringUtils.isBlank(response.getNextPageToken())) {
-                break;
-            }
-        }
-        return projects;
-    }
-
-    @GetMapping("projects/{projectId}")
-    @Operation(summary = "查询-项目详情", description = "查询-项目详情")
-    public Project getProject(@PathVariable("projectId") String projectId) throws Exception {
-        Client client = getClient();
-        return client.getProject(projectId, null);
+    public PageTokenResult<Project> listProjects(@Valid ProjectPageParam param) {
+        return maxComputeCatalogService.listProjects(param);
     }
 
     @GetMapping("schemas")
-    @Operation(summary = "查询-Schema列表", description = "查询-Schema列表，只有开启三级项目的才可以")
-    public List<Schema> listSchemas(@RequestParam("projectId") String projectId) throws Exception {
-        Client client = getClient();
-
-        List<Schema> schemas = new ArrayList<>();
-
-        Integer pageSize = 10;
-        String pageToken = null;
-        while (true) {
-            ListSchemasResponse response = client.listSchemas(projectId, pageSize, pageToken);
-            System.out.println(JacksonUtil.toJsonString(response));
-            pageToken = response.getNextPageToken();
-            schemas.addAll(response.getSchemas());
-            if (StringUtils.isBlank(response.getNextPageToken())) {
-                break;
-            }
-        }
-        return schemas;
+    @Operation(summary = "查询-Schema列表", description = "查询-Schema列表")
+    public PageTokenResult<Schema> listSchemas(@Valid SchemaPageParam param) {
+        return maxComputeCatalogService.listSchemas(param);
     }
 
     @GetMapping("tables")
     @Operation(summary = "查询-Table列表", description = "查询-Table列表")
-    public List<Table> listTables(@RequestParam(value = "projectId") String projectId,
-                                  @RequestParam(value = "schemaName", defaultValue = "default", required = false) String schemaName,
-                                  @RequestParam(value = "pageSize", defaultValue = "10", required = false) Integer pageSize,
-                                  @RequestParam(value = "pageToken", required = false) String pageToken) throws Exception {
-        Client client = getClient();
-        String view = null;
-        String query = null;
-        ListTablesResponse response = client.listTables(projectId, schemaName, pageSize, pageToken, view, query);
-        System.out.println(JacksonUtil.toJsonString(response));
-        return response.getTables();
+    public PageTokenResult<Table> listTables(@Valid TablePageParam param) {
+        return maxComputeCatalogService.listTables(param);
+    }
+
+    @GetMapping("tables/detail")
+    @Operation(summary = "查询-Table详情", description = "查询-Table详情")
+    public Table getTable(@Valid GetTableParam param) {
+        return maxComputeCatalogService.getTable(param);
+    }
+
+    @GetMapping("partitions")
+    @Operation(summary = "查询-分区列表", description = "查询-分区列表")
+    public PageTokenResult<Partition> listPartitions(@Valid PartitionPageParam param) {
+        return maxComputeCatalogService.listPartitions(param);
+    }
+
+    @GetMapping("search")
+    @Operation(summary = "查询-Table搜索", description = "搜索Catalog中的Table")
+    public PageTokenResult<SearchResultEntry> searchTable(@Valid CatalogSearchParam param) {
+        return maxComputeCatalogService.searchTable(param);
     }
 }
