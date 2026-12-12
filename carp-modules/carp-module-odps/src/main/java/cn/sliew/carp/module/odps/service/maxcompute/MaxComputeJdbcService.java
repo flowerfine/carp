@@ -1,8 +1,12 @@
 package cn.sliew.carp.module.odps.service.maxcompute;
 
-import java.util.List;
+import cn.sliew.carp.module.odps.vo.ResultSetVO;
 
 public interface MaxComputeJdbcService {
 
-    List<String> listProjects(Long dataSourceId);
+    ResultSetVO listProjects(Long dataSourceId);
+
+    ResultSetVO listSchemas(Long dataSourceId, String catalog);
+
+    ResultSetVO listTables(Long dataSourceId, String catalog, String schema);
 }
