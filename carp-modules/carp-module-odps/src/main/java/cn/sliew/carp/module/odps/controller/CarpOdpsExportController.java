@@ -20,7 +20,7 @@ package cn.sliew.carp.module.odps.controller;
 import cn.sliew.carp.framework.common.security.annotations.AnonymousAccess;
 import cn.sliew.carp.framework.log.web.annotation.WebLog;
 import cn.sliew.carp.framework.web.response.ApiResponseWrapper;
-import cn.sliew.carp.module.odps.service.CarpOdpsExportService;
+import cn.sliew.carp.module.odps.service.maxcompute.CarpOdpsExportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
