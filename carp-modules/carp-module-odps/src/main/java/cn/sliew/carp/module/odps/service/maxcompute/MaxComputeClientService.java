@@ -11,5 +11,7 @@ public interface MaxComputeClientService {
 
     Client getCatalogClient(Long dataSourceId);
 
+    com.aliyun.maxcompute20220104.Client getMaxCompute20220104Client(Long dataSourceId);
+
     DataSource getDataSource(Long dataSourceId);
 }

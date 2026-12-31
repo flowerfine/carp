@@ -23,6 +23,7 @@ public class MaxComputeClientServiceImpl implements MaxComputeClientService {
 
     private Map<String, Odps> odpsCache = new HashMap<>();
     private Map<Long, Client> clientCache = new HashMap<>();
+    private Map<Long, com.aliyun.maxcompute20220104.Client> maxCompute20220104clientCache = new HashMap<>();
     private Map<Long, DataSource> dataSourceCache = new HashMap<>();
 
     @Autowired
@@ -36,6 +37,11 @@ public class MaxComputeClientServiceImpl implements MaxComputeClientService {
     @Override
     public Client getCatalogClient(Long dataSourceId) {
         return clientCache.computeIfAbsent(dataSourceId, this::buildClient);
+    }
+
+    @Override
+    public com.aliyun.maxcompute20220104.Client getMaxCompute20220104Client(Long dataSourceId) {
+        return maxCompute20220104clientCache.computeIfAbsent(dataSourceId, this::buildMaxCompute20220104Client);
     }
 
     @Override
@@ -65,6 +71,21 @@ public class MaxComputeClientServiceImpl implements MaxComputeClientService {
 //            config.setOdpsEndpoint(String.format("service.%s.maxcompute.aliyun.com", maxComputeAuth.getRegionId()));
             config.setOdpsEndpoint("service.odps.aliyun.com");
             return new Client(config);
+        } catch (Exception e) {
+            ExceptionUtils.rethrow(e);
+            return null;
+        }
+    }
+
+    private com.aliyun.maxcompute20220104.Client buildMaxCompute20220104Client(Long dataSourceId) {
+        try {
+            MaxComputeAuthDTO maxComputeAuth = dataSourceService.getMaxComputeAuth(dataSourceId);
+            com.aliyun.teaopenapi.models.Config config = new com.aliyun.teaopenapi.models.Config();
+            config.setAccessKeyId(maxComputeAuth.getAccessId());
+            config.setAccessKeySecret(maxComputeAuth.getAccessKey());
+            config.setRegionId(maxComputeAuth.getRegionId());
+            config.setEndpoint("maxcompute.cn-hangzhou.aliyuncs.com");
+            return new com.aliyun.maxcompute20220104.Client(config);
         } catch (Exception e) {
             ExceptionUtils.rethrow(e);
             return null;

@@ -4,6 +4,10 @@ import com.aliyun.dataworks_public20200518.models.*;
 
 public interface DataWorks20200518Service {
 
+    GetInstanceLogResponse getInstanceLog(Long instanceId) throws Exception;
+
+
+
     ListNodesResponse listNodes(Long projectId, String bizName) throws Exception;
 
     GetNodeCodeResponse getNodeCode(Long nodeId) throws Exception;

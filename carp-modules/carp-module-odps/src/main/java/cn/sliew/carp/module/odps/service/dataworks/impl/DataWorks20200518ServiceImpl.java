@@ -21,6 +21,15 @@ public class DataWorks20200518ServiceImpl implements DataWorks20200518Service {
     private DataWorksClientService dataWorksClientService;
 
     @Override
+    public GetInstanceLogResponse getInstanceLog(Long instanceId) throws Exception {
+        Client client = dataWorksClientService.getClientFor20200518(DataSourceServiceImpl.DEFAULT_MAXCOMPUTE_AUTH_ID);
+        GetInstanceLogRequest request = new GetInstanceLogRequest();
+        request.setProjectEnv(DEFAULT_PROJECT_ENV);
+        request.setInstanceId(instanceId);
+        return client.getInstanceLog(request);
+    }
+
+    @Override
     public ListNodesResponse listNodes(Long projectId, String bizName) throws Exception {
         Client client = dataWorksClientService.getClientFor20200518(DataSourceServiceImpl.DEFAULT_MAXCOMPUTE_AUTH_ID);
         ListNodesRequest request = new ListNodesRequest();
